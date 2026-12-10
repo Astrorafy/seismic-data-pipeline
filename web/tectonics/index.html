@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <title>Tectonics &amp; Subsurface · Global Seismic Observatory</title>
+  <link rel="stylesheet" href="../explorer/explorer.css">
+  <link rel="stylesheet" href="tectonics.css">
+  <script type="module" src="tectonics.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="tectonics">
+  <a class="skip-content" href="#workstation">Skip to content</a>
+  <div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <header class="masthead local-header"><h1>Tectonics &amp; Subsurface</h1>
+    <div class="masthead-actions">
+      <button id="toggle-controls" aria-controls="controls-panel" aria-expanded="true">Controls</button>
+      <button id="toggle-insights" aria-controls="insights-panel" aria-expanded="true">Context</button>
+    </div>
+  </header>
+  <main id="workstation" tabindex="-1" class="workstation">
+    <button type="button" id="drawer-shade" class="drawer-shade" aria-label="Close open panel" hidden></button>
+    <aside id="controls-panel" class="rail rail-left" aria-labelledby="controls-title"><div class="rail-inner">
+      <header class="rail-heading"><h2 id="controls-title">Exploration controls</h2><button id="close-controls" aria-label="Collapse controls">‹</button></header>
+      <div class="rail-content">
+        <section class="rail-section">
+          <h3>Map</h3>
+          <label class="field">Select a plate<select id="plate"><option value="">None selected</option></select></label>
+          <label class="check"><input id="boundaries" type="checkbox" checked> Plate boundaries</label>
+          <label class="check"><input id="quakes" type="checkbox" checked> Earthquakes</label>
+          <button id="tonga" class="study">Open Tonga investigation ↗</button>
+        </section>
+        <section class="rail-section">
+          <h3>Cross-section</h3>
+          <button id="draw" aria-pressed="false">Pick A and B on map</button>
+          <p id="pick-status" class="section-note" role="status">Choose two endpoints or enter coordinates.</p>
+          <details><summary>Endpoint coordinates</summary>
+            <div class="pair"><label>A latitude<input id="a-lat" type="number" step="any" min="-90" max="90"></label><label>A longitude<input id="a-lon" type="number" step="any" min="-180" max="180"></label>
+              <label>B latitude<input id="b-lat" type="number" step="any" min="-90" max="90"></label><label>B longitude<input id="b-lon" type="number" step="any" min="-180" max="180"></label></div>
+            <button id="apply-section">Apply endpoints</button>
+          </details>
+          <label class="field">Total corridor width (km)<input id="width" type="number" min="20" max="1000" value="320" step="any"></label>
+          <label class="check"><input id="slab" type="checkbox" checked> Slab2 model in section</label>
+        </section>
+        <details class="rail-section" open id="observation-filters">
+          <summary>Observation filters</summary>
+          <form id="filters">
+            <fieldset><legend>Origin date (UTC)</legend><div class="pair"><label>From<input id="from" type="date" required></label><label>To<input id="to" type="date" required></label></div></fieldset>
+            <fieldset><legend>Preferred magnitude</legend><div class="pair"><label>Min<input id="min-mag" type="number" step="any" placeholder="Any"></label><label>Max<input id="max-mag" type="number" step="any" placeholder="Any"></label></div></fieldset>
+            <fieldset><legend>Reported depth (km)</legend><div class="pair"><label>Min<input id="min-depth" type="number" step="any" placeholder="Any"></label><label>Max<input id="max-depth" type="number" step="any" placeholder="Any"></label></div></fieldset>
+            <label class="field">Max horizontal error (km)<input id="max-horizontal" type="number" min="0" step="any" placeholder="Any"></label>
+            <label class="field">Max depth error (km)<input id="max-vertical" type="number" min="0" step="any" placeholder="Any"></label>
+            <label class="check"><input id="reported" type="checkbox"> Require both uncertainties</label>
+            <p class="section-note">An uncertainty limit excludes events whose corresponding error is missing.</p>
+          </form>
+        </details>
+      </div>
+    </div></aside>
+    <div class="map-workspace">
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="panel-heading"><div><h2 id="map-title">Tectonic plate map</h2><p id="catalog-freshness" aria-live="polite"></p><p id="catalog-status" role="status">Loading USGS catalog…</p></div>
+          <div class="map-buttons"><button id="world">World</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button></div>
+        </div>
+        <svg id="tectonic-map" role="group" aria-label="Tectonic map. Arrow keys pan. Use coordinate inputs to place endpoints with the keyboard." tabindex="0"></svg>
+        <ul class="map-legend"><li><i class="key line subduction-key"></i>Subduction</li><li><i class="key line other-key"></i>Other boundary</li><li><i class="key swatch shallow"></i>&lt;70 km</li><li><i class="key swatch intermediate"></i>70–&lt;300 km</li><li><i class="key swatch deep"></i>≥300 km</li></ul>
+        <p class="map-credit">Plates · <a href="https://doi.org/10.1029/2001GC000252">Bird PB2002</a> · <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius / Nordpil</a> · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-BY 1.0</a> · Coast · <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a></p>
+      </section>
+      <section class="section-panel" aria-labelledby="section-title">
+        <div class="panel-heading"><div><h2 id="section-title">Hypocenter cross-section</h2><p id="section-status" role="status">No transect selected.</p></div></div>
+        <div id="section-host"></div>
+        <div class="section-notes"><span><i class="key swatch shallow"></i>USGS hypocenters · color by depth, size by magnitude</span><span id="model-legend" hidden><i class="key line model-key"></i>USGS Slab2 · modeled slab top</span></div>
+        <p id="scale-note" class="section-note"></p><p id="model-note" class="section-note"></p>
+        <details id="section-records"><summary>Earthquakes in section <span id="record-count"></span></summary><ul id="record-list"></ul><div class="pagination"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></details>
+      </section>
+    </div>
+    <aside class="rail rail-right" id="insights-panel" aria-labelledby="context-title"><div class="rail-inner">
+      <header class="rail-heading"><h2 id="context-title">Geological context</h2><button id="close-insights" aria-label="Collapse context">›</button></header>
+      <div class="rail-content">
+        <section class="rail-section" id="plate-context"><h3 id="plate-name">Global plate system</h3><p id="plate-detail" class="section-note"></p><dl id="plate-stats"></dl></section>
+        <section class="rail-section" id="study" hidden><h3>Tonga subduction zone</h3><p class="section-note">Across this east-to-west transect, the Pacific Plate descends beneath the Tonga arc. Increasing hypocentral depths toward the west can trace the dipping zone of seismicity.</p>
+          <p class="section-note">The dashed Slab2 trace is the modeled top of the slab along the centerline. Earthquakes are network-estimated hypocenters projected from the full corridor. Events above or below the trace can reflect real structure, projection, or model and location uncertainty.</p>
+          <a href="https://doi.org/10.5066/F7PV6JNV">USGS Slab2 model release ↗</a>
+        </section>
+        <section class="rail-section" id="selected" hidden><h3 id="event-title">Selected earthquake</h3><dl id="event-metrics"></dl><a id="event-link">Open investigation ↗</a></section>
+        <section class="rail-section"><h3>Reading the map</h3><p class="section-note">Plate statistics count epicenters within the selected PB2002 polygon. The cross-section uses a separate geographic corridor. Catalog counts depend on reporting and the selected filters.</p></section>
+      </div>
+    </div></aside>
+  </main>
+  <footer class="statusbar"><a href="../analysis/">Seismic Analysis</a><a href="../explorer/">Earth Explorer</a><a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS ComCat</a></footer>
+</body>
+</html>

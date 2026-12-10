@@ -226,3 +226,25 @@ __marimo__/
 data/
 .venv/
 .idea/
+
+# Generated static deployment payload and local secrets
+/web/earthquakes.json
+.env.*
+!.env.example
+
+# Generated per-event investigation payloads
+/web/event/data/
+
+/web/analysis/catalog.json
+
+/web/hazards/data/
+
+/web/lab/data/
+
+/web/methodology/metadata.json
+
+/web/coverage.json
+/_site/
+/checkpoint/
+
+/web/activity.json

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <title>Earthquake Investigation · Global Seismic Observatory</title>
+    <link rel="stylesheet" href="event.css">
+  <script type="module" src="event.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="event">
+  <a class="skip" href="#content">Skip to investigation</a>
+  <div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <main id="content" class="shell">
+    <section id="state" class="state">
+      <h1 id="state-title">Earthquake investigation</h1>
+      <p id="state-message" role="status">Loading the catalog record…</p>
+      <a id="state-usgs" hidden>Open the USGS event record ↗</a>
+    </section>
+    <article id="investigation" hidden>
+      <div class="event-header">
+        <div class="identity">
+          <div>
+            <p class="eyebrow">EARTHQUAKE INVESTIGATION <span id="header-id"></span></p>
+            <h1 id="event-title"></h1>
+            <p class="subhead"><span id="header-time"></span><span id="header-review"></span></p>
+          </div>
+          <div class="event-number"><strong id="header-mag"></strong><span>Preferred magnitude</span></div>
+        </div>
+        <div class="tab-scroll">
+          <div class="tabs" role="tablist" aria-label="Investigation topics">
+            <button id="tab-overview" role="tab" type="button" aria-controls="overview" aria-selected="true">Overview</button>
+            <button id="tab-seismology" role="tab" type="button" aria-controls="seismology" aria-selected="false" tabindex="-1">Seismology</button>
+            <button id="tab-quality" role="tab" type="button" aria-controls="quality" aria-selected="false" tabindex="-1">Observation Quality</button>
+            <button id="tab-impact" role="tab" type="button" aria-controls="impact" aria-selected="false" tabindex="-1">Human Impact</button>
+            <button id="tab-sources" role="tab" type="button" aria-controls="sources" aria-selected="false" tabindex="-1">Sources &amp; Provenance</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="tab-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+        <div class="map-layout">
+          <figure class="regional">
+            <header><h2>Epicentral region</h2><span id="map-coordinates"></span></header>
+            <svg id="regional-map" role="img" aria-labelledby="map-title"><title id="map-title">Regional map of the epicenter</title></svg>
+            <figcaption><span><i class="epicenter-key"></i> USGS epicenter</span><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">NASA Earth Observatory</a></figcaption>
+          </figure>
+          <section class="readout">
+            <h2>Event location</h2>
+            <dl id="overview-values"></dl>
+            <p class="note">The epicenter is the surface position above the reported hypocenter. Depth describes where the rupture began below the reference surface.</p>
+            <a class="official" id="overview-usgs">Official USGS record ↗</a>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="seismology" role="tabpanel" aria-labelledby="tab-seismology" tabindex="0" hidden>
+        <div class="two">
+          <section class="readout">
+            <h2>Preferred source solution</h2>
+            <p class="note">USGS publishes the preferred estimates selected from contributing seismic networks.</p>
+            <dl id="seismic-values"></dl>
+          </section>
+          <section class="readout">
+            <h2>Magnitude method</h2>
+            <p class="method" id="magnitude-method"></p>
+            <p class="note">Magnitude is logarithmic and describes the size of the earthquake source. Different methods use different seismic signals and can produce different estimates for the same event.</p>
+            <h3>Product types listed by ComCat</h3>
+            <p class="note">These are availability indicators from the bulk catalog. Product files are linked through the official event record.</p>
+            <ul class="tokens" id="seismic-products"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="quality" role="tabpanel" aria-labelledby="tab-quality" tabindex="0" hidden>
+        <div class="two">
+          <section class="readout">
+            <h2>Network coverage</h2>
+            <div id="station-chart" class="measure-chart"></div>
+            <div class="gap-layout">
+              <svg id="gap-figure" viewBox="0 0 120 120" role="img" aria-labelledby="gap-title"><title id="gap-title">Azimuthal gap magnitude</title></svg>
+              <div><h3>Azimuthal gap</h3><strong class="method" id="gap-value"></strong><p class="note">Largest angle between neighboring stations as seen from the epicenter. The diagram shows the angle only. Station bearings are unavailable in the bulk catalog.</p></div>
+            </div>
+          </section>
+          <section class="readout">
+            <h2>Location uncertainty and fit</h2>
+            <dl id="quality-values"></dl>
+            <p class="note">Nearest station is the angular distance from the epicenter. RMS is the root-mean-square difference between observed and calculated arrival times. It depends on the network’s velocity model and weighting. Reported uncertainties depend on the location method.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="impact" role="tabpanel" aria-labelledby="tab-impact" tabindex="0" hidden>
+        <div class="two">
+          <section class="readout">
+            <h2>Reported and estimated shaking</h2>
+            <div id="intensity-chart" class="measure-chart"></div>
+            <div class="axis" aria-hidden="true"><span>0</span><span>VI</span><span>XII</span></div>
+            <p class="note">Both bars show catalog maximums on a 0–12 intensity scale. DYFI summarizes submitted experiences. ShakeMap combines instrument readings and modeling. The maxima may occur in different places.</p>
+          </section>
+          <section class="readout">
+            <h2>Impact context</h2>
+            <dl id="impact-values"></dl>
+            <p class="note" id="hazards-coverage"></p><p><a id="hazards-link">Checking event product coverage…</a></p>
+            <p class="note">PAGER estimates potential losses. The ComCat tsunami flag indicates that an event meets a screening rule. It does not confirm a tsunami or announce a warning.</p>
+            <a href="https://www.tsunami.gov/">Official tsunami information · NOAA ↗</a>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" hidden>
+        <div class="two">
+          <section class="readout">
+            <h2>Catalog record</h2>
+            <dl id="source-values"></dl>
+            <h3>Event aliases</h3><ul class="tokens" id="aliases"></ul>
+            <h3>Contributing networks</h3><ul class="tokens" id="contributors"></ul>
+          </section>
+          <section class="readout">
+            <h2>Source references</h2>
+            <ul id="source-links" class="source-links"></ul>
+            <p class="note">Query links rerun the source request and may return updated data. Checksums identify the exact responses retained locally.</p>
+            <details><summary>Archived response checksums</summary><dl id="checksums"></dl><p class="note">Checksums identify the exact bytes retained at ingestion in the build warehouse. Those archives are outside the public site. The live USGS query links may return revised records.</p></details>
+          </section>
+        </div>
+        <section class="readout history">
+          <h2>Recorded revisions</h2>
+          <p class="note">These revision summaries are included in the event export. The Observatory records changes observed since ingestion began; earlier USGS revisions may be absent.</p>
+          <div class="table-scroll" role="region" aria-label="Recorded revisions table" tabindex="0">
+            <table><thead><tr><th scope="col">USGS updated (UTC)</th><th scope="col">Observed (UTC)</th><th scope="col">Magnitude</th><th scope="col">Depth</th><th scope="col">Review</th><th scope="col">CSV match</th></tr></thead><tbody id="revisions"></tbody></table>
+          </div>
+        </section>
+      </section>
+    </article>
+  </main>
+  <footer class="shell footer"><span>Global Seismic Observatory</span><a href="https://earthquake.usgs.gov/data/comcat/data-eventterms.php/">USGS field definitions ↗</a></footer>
+</body>
+</html>

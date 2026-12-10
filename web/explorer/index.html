@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <title>Earth Explorer · Global Seismic Observatory</title>
+    <link rel="stylesheet" href="explorer.css">
+  <script type="module" src="explorer.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="explorer">
+  <a class="skip-content" href="#workstation">Skip to content</a>
+  <div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <header class="masthead local-header">
+    <h1>Earth Explorer</h1>
+    <div class="masthead-actions">
+
+      <button type="button" id="toggle-controls" aria-controls="controls-panel" aria-expanded="true">Filters</button>
+      <button type="button" id="toggle-insights" aria-controls="insights-panel" aria-expanded="true">Insights</button>
+    </div>
+  </header>
+  <main class="workstation" id="workstation" tabindex="-1">
+    <button type="button" class="drawer-shade" id="drawer-shade" aria-label="Close open panel" hidden></button>
+    <aside class="rail rail-left" id="controls-panel" aria-labelledby="controls-title">
+      <div class="rail-inner">
+        <div class="rail-heading">
+          <h2 id="controls-title">Exploration</h2>
+          <button type="button" id="close-controls" aria-label="Collapse filters" title="Collapse filters">‹</button>
+        </div>
+        <div class="rail-content">
+          <section class="rail-section">
+            <fieldset id="layers">
+              <legend>Visualization</legend>
+              <label><input type="radio" name="layer" value="density" checked><span>Seismic density</span></label>
+              <label><input type="radio" name="layer" value="magnitude"><span>Magnitude</span></label>
+              <label><input type="radio" name="layer" value="depth"><span>Depth</span></label>
+            </fieldset>
+            <label class="overlay-toggle"><input id="boundaries" type="checkbox" disabled><span>Plate boundaries</span></label>
+          </section>
+          <section class="rail-section">
+            <fieldset id="date-filters">
+              <legend>Observation window <span class="unit">UTC</span></legend>
+              <div class="presets">
+                <button type="button" data-days="7">7 days</button>
+                <button type="button" data-days="30">30 days</button>
+                <button type="button" data-days="90">Full span</button>
+              </div>
+              <div class="dates">
+                <label>From<input id="from" type="date"></label>
+                <label>To<input id="to" type="date"></label>
+              </div>
+              <p class="error" id="date-error" role="alert" hidden>Choose dates in order within the catalog coverage.</p>
+            </fieldset>
+          </section>
+          <details class="rail-section event-search">
+            <summary>Find an earthquake</summary>
+            <div class="records-body">
+              <label class="sr-only" for="search">Place or USGS event ID</label>
+              <input id="search" type="search" placeholder="Place or USGS event ID">
+              <ul id="results"></ul>
+              <p id="result-summary" aria-live="polite"></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </aside>
+
+    <div class="map-workspace">
+      <section class="observation" aria-label="Earth visualization">
+        <div id="viewport" class="viewport">
+          <div id="globe" class="renderer"></div>
+          <div id="flat" class="renderer" hidden></div>
+        </div>
+
+        <div class="map-header">
+          <span id="active-layer">Density</span>
+          <div class="mode" role="group" aria-label="Map view">
+            <button type="button" id="use-globe" aria-pressed="true" aria-label="3D Globe">3D</button>
+            <button type="button" id="use-flat" aria-pressed="false" aria-label="2D Map">2D</button>
+          </div>
+        </div>
+        <p class="view-message" id="view-message" role="status" hidden></p>
+        <p id="catalog-error" class="view-message error" role="alert" hidden></p>
+
+        <div class="view-bottom">
+          <section id="legend" class="legend" aria-labelledby="legend-title">
+            <h2 id="legend-title">Seismic density</h2>
+            <div id="legend-scale"></div>
+            <p id="legend-note"></p>
+            <div id="boundary-legend" class="legend-items" hidden></div>
+          </section>
+          <div class="map-actions" role="group" aria-label="Map controls">
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="reset-view" aria-label="Reset map view" title="Reset map view">⌖</button>
+            <button type="button" id="spin" aria-label="Rotate globe" title="Rotate globe" aria-pressed="false">↻</button>
+          </div>
+        </div>
+      </section>
+      <section class="timeline" aria-label="Observation timeline">
+        <div class="timeline-info">
+          <p id="timeline-status">Selected range · UTC</p><p id="explorer-partial" class="partial-note" hidden></p>
+          <span>Daily earthquake counts</span>
+        </div>
+        <div class="timeline-chart">
+          <div id="day-bars" class="day-bars" role="group" aria-label="Daily counts. Use arrow keys to move and Enter to select a UTC day."></div>
+          <div class="timeline-ends"><span id="first-day"></span><span id="last-day"></span></div>
+        </div>
+        <div class="timeline-actions">
+          <button type="button" id="play" aria-label="Play timeline" title="Play timeline" aria-pressed="false">▶</button>
+          <button type="button" id="all-days" aria-pressed="true">All days</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="rail rail-right" id="insights-panel" aria-labelledby="insights-title">
+      <div class="rail-inner">
+        <div class="rail-heading">
+          <h2 id="insights-title">Selection summary</h2>
+          <button type="button" id="close-insights" aria-label="Collapse insights" title="Collapse insights">›</button>
+        </div>
+        <div class="rail-content">
+          <div id="insights">
+            <section class="rail-section observed">
+              <p id="summary-scope" class="unit">UTC dates</p>
+              <p class="observed-count"><strong id="event-count">—</strong> <span>earthquakes</span></p>
+              <p class="section-note">USGS catalog · M2.5 and above</p>
+            </section>
+            <section class="rail-section">
+              <h3>Strongest event</h3>
+              <button type="button" class="strongest" id="strongest" hidden>
+                <strong id="strongest-mag"></strong><span id="strongest-place"></span><span class="jump" aria-hidden="true">↗</span>
+              </button>
+              <p id="no-strongest" class="section-note">No observations in view.</p>
+            </section>
+            <section class="rail-section">
+              <h3>Magnitude distribution</h3>
+              <ul class="distribution" id="magnitude-distribution" aria-label="Magnitude counts"></ul>
+            </section>
+            <section class="rail-section">
+              <h3>Hypocentral depth</h3>
+              <p class="metric-line"><strong id="median-depth">—</strong> <span>median</span></p>
+              <ul class="distribution" id="depth-distribution" aria-label="Depth counts"></ul>
+            </section>
+            <section class="rail-section">
+              <h3 id="highlight-title">Busiest UTC day</h3>
+              <p id="highlight" class="section-note">—</p>
+            </section>
+          </div>
+          <section class="event" id="event" aria-labelledby="event-title" aria-live="polite" hidden>
+            <button type="button" class="back-summary" id="close-event">‹ Selection summary</button>
+            <div class="rail-section">
+              <p class="unit">USGS earthquake</p>
+              <span id="event-mag"></span>
+              <h3 id="event-title" tabindex="-1"></h3>
+              <dl id="event-metadata">
+                <div><dt>Origin (UTC)</dt><dd id="event-time"></dd></div>
+                <div><dt>Depth</dt><dd id="event-depth"></dd></div>
+                <div><dt>Epicenter</dt><dd id="event-coordinates"></dd></div>
+              </dl>
+              <div class="event-links">
+                <a id="event-investigation">Investigate earthquake</a>
+                <a id="event-source" href="https://earthquake.usgs.gov/earthquakes/">USGS event record ↗</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer class="statusbar">
+    <span id="freshness" class="freshness" role="status">Loading USGS catalog</span>
+    <details class="sources">
+      <summary>Sources</summary>
+      <div class="source-links">
+        <a href="https://earthquake.usgs.gov/fdsnws/event/1/">Earthquakes · USGS ComCat</a>
+        <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">Imagery · NASA Earth Observatory</a>
+        <a href="https://doi.org/10.1029/2001GC000252">Plate model · Bird PB2002</a>
+        <a href="https://github.com/fraxen/tectonicplates">GeoJSON · Hugo Ahlenius / Nordpil</a>
+        <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution</a>
+        <a href="./SOURCES.md">Methods and licenses</a>
+      </div>
+    </details>
+  </footer>
+</body>
+</html>

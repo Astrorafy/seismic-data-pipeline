@@ -1,0 +1,65 @@
+:root{
+  --gso-night:#0b1421;
+  --gso-panel:#131f2d;
+  --gso-border:#34465a;
+  --gso-ink:#edf0f0;
+  --gso-muted:#b5c2ce;
+  --gso-link:#a8c7e5;
+  --gso-focus:#b8d8f3;
+  --gso-serif:Georgia,"Times New Roman",serif;
+  --gso-sans:"Segoe UI",system-ui,sans-serif;
+  --gso-mobile-header:58px;
+  --bg:var(--gso-night);--panel:var(--gso-panel);--surface:var(--gso-panel);
+  --line:var(--gso-border);--border:var(--gso-border);
+  --text:var(--gso-ink);--dim:var(--gso-muted);--muted:var(--gso-muted);--accent:var(--gso-link);
+}
+body{font-family:var(--gso-sans);background:var(--gso-night);color:var(--gso-ink)}
+a{color:var(--gso-link)}
+:focus-visible{outline-color:var(--gso-focus)}
+.global-shell{position:relative;z-index:9;background:#101b29;border-bottom:1px solid var(--gso-border)}
+.global-header{max-width:90rem;margin:auto;padding:.75rem clamp(1rem,3vw,2.75rem);font-family:var(--gso-sans)}
+.global-wordmark{display:inline-block;color:var(--gso-ink);font:600 clamp(1.17rem,2.6vw,1.76rem)/1.16 var(--gso-serif);text-decoration:none}
+.global-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(.45rem,1.4vw,1.3rem);margin:.55rem 0 -.75rem}
+.global-header nav a{display:inline-flex;align-items:center;min-height:2.7rem;color:var(--gso-muted);text-decoration:none;font-size:.86rem;border-bottom:2px solid transparent}
+.global-header nav a:hover,.global-header nav a[aria-current]{color:var(--gso-ink);border-bottom-color:var(--gso-link)}
+.global-menu{display:none}
+.local-header{background:#121e2d;border-bottom-color:var(--gso-border)}
+.local-header h1{padding-left:0;border:0;color:var(--gso-ink);font-family:var(--gso-serif);font-size:clamp(.9rem,2.7vw,1.25rem);letter-spacing:0}
+body[data-section="monitor"] .intro h1,body[data-section="analysis"] .intro h1,
+body[data-section="event"] .event-header h1,body[data-section="methodology"] .page-title h1,
+body[data-section="lab"] .workspace h2{font-family:var(--gso-serif);font-weight:500;letter-spacing:-.027em}
+body[data-section="event"] .event-header{z-index:2}
+body[data-section="monitor"] .local-header nav{flex:1 1 12rem}
+body[data-section="monitor"] .status:before{margin-inline-end:.5rem}
+body[data-section="monitor"] .eyebrow{color:var(--gso-link)}
+body[data-section="monitor"] .timeline .bar{background:#8aaac9}
+.skip-content{position:absolute;left:1rem;top:.35rem;z-index:20;transform:translateY(-180%);padding:.55rem;background:var(--gso-panel)}
+.skip-content:focus{transform:none}
+@media(max-width:980px){
+ .global-shell{position:sticky;top:0}
+ .global-header{height:var(--gso-mobile-header);display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem 1rem}
+ .global-menu{display:block;min-height:36px;min-width:62px;font-size:.85rem}
+ .global-header nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:.5rem 1rem .8rem;background:var(--gso-panel);border-bottom:1px solid var(--gso-border);max-height:calc(100dvh - var(--gso-mobile-header));overflow:auto}
+ .menu-open .global-header nav{display:grid}
+ .global-header nav a{border-bottom:1px solid var(--gso-border);padding:.42rem .25rem}
+ .global-header nav a[aria-current]{font-weight:700}
+ :is([data-section="hazards"],[data-section="tectonics"],[data-section="lab"]) .local-header{top:var(--gso-mobile-header)}
+ :is([data-section="hazards"],[data-section="tectonics"],[data-section="lab"]) :is(.rail,.drawer-shade){top:calc(var(--gso-mobile-header) + 3.45rem)}
+ :is([data-section="hazards"],[data-section="tectonics"],[data-section="lab"]) .drawer-shade{height:calc(100% - var(--gso-mobile-header) - 3.45rem)}
+ body[data-section="event"] .event-header{top:var(--gso-mobile-header)}
+}
+:root{font-size:15px}
+body[data-section="home"] [hidden]{display:none!important}
+body[data-section="home"] :focus-visible{outline:2px solid var(--gso-focus);outline-offset:4px}
+.global-menu{color:var(--gso-ink);background:#192839;border:1px solid #506780;border-radius:.2rem;font-family:var(--gso-sans)}
+.global-menu[aria-expanded="true"]{color:var(--gso-ink);background:#22364e;border-color:#8aaac9}
+.local-header .masthead-actions button[aria-expanded="true"]{color:var(--gso-ink);background:#25384d;border-color:#6783a0}
+body:is([data-section="lab"],[data-section="hazards"],[data-section="tectonics"]) .rail-heading{background:#1a293b}
+body[data-section="explorer"] .workstation{height:max(38rem,calc(100svh - 5.75rem - 88px))}
+@media(max-width:980px){
+  body[data-section="explorer"] .workstation{height:max(27rem,calc(100svh - 5.75rem - var(--gso-mobile-header)))}
+}
+.partial-note{color:#edc8a6;font-size:.79rem}
+:is(#timeline,#day-bars) button[data-partial="true"]{border-bottom:2px dashed #edc8a6}
+body[data-section="lab"] .statusbar a,
+body[data-section="hazards"] .source-list > a{display:inline-flex;align-items:center;min-height:24px}

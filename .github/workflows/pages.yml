@@ -1,0 +1,158 @@
+name: Refresh USGS catalog and deploy Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: Allow a new catalog if no checkpoint is available
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 */3 * * *'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: seismic-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.ENABLE_SEISMIC_PAGES == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/configure-pages@v5
+      - name: Authenticate to the durable checkpoint store when configured
+        if: vars.CATALOG_CHECKPOINT_REPOSITORY == '' && vars.CATALOG_CHECKPOINT_S3_URI != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.CATALOG_CHECKPOINT_AWS_ROLE }}
+          aws-region: ${{ vars.CATALOG_CHECKPOINT_AWS_REGION }}
+      - name: Restore the latest catalog checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_REPOSITORY: ${{ vars.CATALOG_CHECKPOINT_REPOSITORY }}
+          BACKUP_TOKEN: ${{ secrets.CATALOG_CHECKPOINT_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CHECKPOINT_URI: ${{ vars.CATALOG_CHECKPOINT_S3_URI }}
+          ALLOW_BOOTSTRAP: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
+        run: |
+          set -euo pipefail
+          mkdir -p checkpoint
+          if [[ -n "$BACKUP_REPOSITORY" ]]; then
+            if [[ -z "$BACKUP_TOKEN" ]]; then
+              echo 'The configured private checkpoint repository needs its scoped Actions secret.' >&2
+              exit 1
+            fi
+            (
+              export GH_TOKEN="$BACKUP_TOKEN"
+              gh api "repos/$BACKUP_REPOSITORY" --jq '.private' | grep -qx true
+              assets=$(gh api "repos/$BACKUP_REPOSITORY/releases/tags/checkpoint-store")
+              asset=$(jq -r '[.assets[] | select(.name | test("^catalog-checkpoint-[0-9]+-[0-9]+\\.zip$"))] | sort_by(.created_at) | last | .name // empty' <<< "$assets")
+              if [[ -z "$asset" ]]; then
+                asset='catalog-checkpoint-seed.zip'
+              fi
+              gh release download checkpoint-store --repo "$BACKUP_REPOSITORY" --pattern "$asset" --dir checkpoint
+              mv "checkpoint/$asset" checkpoint/catalog-checkpoint.zip
+            )
+          elif [[ -n "$CHECKPOINT_URI" ]]; then
+            # Use an exact S3 object key. Permission/network failures must stop the run.
+            bucket_and_key="${CHECKPOINT_URI#s3://}"
+            bucket="${bucket_and_key%%/*}"
+            key="${bucket_and_key#*/}"
+            objects=$(aws s3api list-objects-v2 --bucket "$bucket" --prefix "$key" --output json)
+            if jq -e --arg key "$key" 'any(.Contents[]?; .Key == $key)' <<< "$objects" >/dev/null; then
+              aws s3 cp "$CHECKPOINT_URI" checkpoint/catalog-checkpoint.zip --only-show-errors
+            fi
+          fi
+          if [[ -z "$BACKUP_REPOSITORY" && ! -f checkpoint/catalog-checkpoint.zip ]]; then
+            run=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=observatory-catalog-checkpoint&per_page=100" |
+              jq -sr --arg branch "$DEFAULT_BRANCH" '[.[].artifacts[] | select(.expired == false and .workflow_run.head_branch == $branch)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+            if [[ -n "$run" ]]; then
+              gh run download "$run" --repo "$GITHUB_REPOSITORY" --name observatory-catalog-checkpoint --dir checkpoint
+            fi
+          fi
+          if [[ -f checkpoint/catalog-checkpoint.zip ]]; then
+            python catalog_checkpoint.py restore data/catalog.db checkpoint/catalog-checkpoint.zip
+          elif [[ "$ALLOW_BOOTSTRAP" != 'true' ]]; then
+            echo 'No checkpoint found. Restore a verified backup or explicitly allow a cold bootstrap.' >&2
+            exit 1
+          fi
+      - name: Build and validate all scientific exports
+        run: python build_site.py --data-dir data --site _site
+      - name: Run browser smoke tests under the repository prefix
+        run: |
+          python -m pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+          python tests/browser_smoke.py --site _site --prefix "/${GITHUB_REPOSITORY#*/}/" --full
+      - name: Package the committed catalog history
+        run: python catalog_checkpoint.py save data/catalog.db checkpoint/catalog-checkpoint.zip
+      - name: Save and verify the private recovery checkpoint
+        if: vars.CATALOG_CHECKPOINT_REPOSITORY != ''
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_CHECKPOINT_TOKEN }}
+          BACKUP_REPOSITORY: ${{ vars.CATALOG_CHECKPOINT_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$BACKUP_REPOSITORY" --jq '.private' | grep -qx true
+          name="catalog-checkpoint-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip"
+          cp checkpoint/catalog-checkpoint.zip "checkpoint/$name"
+          gh release upload checkpoint-store "checkpoint/$name" --repo "$BACKUP_REPOSITORY"
+          expected="sha256:$(sha256sum "checkpoint/$name" | cut -d ' ' -f1)"
+          assets=$(gh api "repos/$BACKUP_REPOSITORY/releases/tags/checkpoint-store")
+          actual=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest' <<< "$assets")
+          if [[ "$actual" != "$expected" ]]; then
+            mkdir -p checkpoint/verify
+            gh release download checkpoint-store --repo "$BACKUP_REPOSITORY" --pattern "$name" --dir checkpoint/verify
+            cmp "checkpoint/$name" "checkpoint/verify/$name"
+          fi
+          jq -r '[.assets[] | select(.name | test("^catalog-checkpoint-[0-9]+-[0-9]+\\.zip$"))] | sort_by(.created_at) | reverse | .[3:][] | .name' <<< "$assets" |
+            while IFS= read -r old; do
+              gh release delete-asset checkpoint-store "$old" --repo "$BACKUP_REPOSITORY" --yes
+            done
+      - name: Store the checkpoint outside the Actions cache
+        if: vars.CATALOG_CHECKPOINT_REPOSITORY == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: observatory-catalog-checkpoint
+          path: checkpoint/catalog-checkpoint.zip
+          retention-days: 30
+          if-no-files-found: error
+      - name: Save to the durable checkpoint store when configured
+        if: vars.CATALOG_CHECKPOINT_REPOSITORY == '' && vars.CATALOG_CHECKPOINT_S3_URI != ''
+        env:
+          CHECKPOINT_URI: ${{ vars.CATALOG_CHECKPOINT_S3_URI }}
+        run: aws s3 cp checkpoint/catalog-checkpoint.zip "$CHECKPOINT_URI" --only-show-errors
+      - name: Upload the validated static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy snapshot and site
+        id: deployment
+        uses: actions/deploy-pages@v4

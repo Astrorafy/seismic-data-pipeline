@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impact &amp; Hazards · Global Seismic Observatory</title>
+<link rel="stylesheet" href="../explorer/explorer.css"><link rel="stylesheet" href="hazards.css">
+<script type="module" src="hazards.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="hazards">
+  <a class="skip-content" href="#workstation">Skip to content</a>
+<div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <header class="masthead local-header"><h1>Impact &amp; Hazards</h1>
+<div class="masthead-actions"><button id="toggle-controls" aria-controls="controls-panel" aria-expanded="true">Events</button><button id="toggle-insights" aria-controls="insights-panel" aria-expanded="true">Context</button></div>
+</header>
+<main id="workstation" tabindex="-1" class="workstation">
+<button id="drawer-shade" class="drawer-shade" aria-label="Close open panel" hidden></button>
+<aside id="controls-panel" class="rail rail-left" aria-labelledby="controls-title"><div class="rail-inner">
+<header class="rail-heading"><h2 id="controls-title">Event selection</h2><button id="close-controls" aria-label="Collapse event selection">‹</button></header>
+<div class="rail-content">
+<section class="rail-section">
+<h3>Historical case studies</h3>
+<div class="case-list"><button data-event="ci38457511"><strong>Ridgecrest</strong><small>California · July 2019</small></button><button data-event="us6000qw60"><strong>Kamchatka</strong><small>North Pacific · July 2025</small></button></div>
+</section>
+<section class="rail-section">
+<h3>Open a ComCat event</h3>
+<div id="available-events" hidden><label for="event-list">Ingested events</label><select id="event-list"><option value="">Select event</option></select></div>
+<form id="event-form"><label for="event-id">USGS event ID</label><input id="event-id" pattern="[A-Za-z0-9_\-]{1,100}" maxlength="100" required><button>Open event</button></form>
+<p class="section-note">Product files are available here after local ingestion. The official USGS event record is linked for any valid ID.</p>
+</section>
+</div></div></aside>
+<div class="map-workspace">
+<header class="event-heading"><p class="kicker">Historical product review</p><h2 id="event-title">Impact &amp; Hazards</h2><p id="event-meta" class="section-note"></p>
+<p id="status" class="section-note" role="status"></p></header>
+<nav class="topics" aria-label="Investigation views">
+<button data-view="shaking" aria-pressed="true">Ground shaking</button><button data-view="impact" aria-pressed="false">Human impact</button><button data-view="ground" aria-pressed="false">Secondary hazards</button>
+</nav>
+<section id="unavailable" class="view" hidden><h3 id="lookup-title"></h3><p id="lookup-message"></p>
+<a id="official-fallback" hidden>Open verified USGS event ↗</a>
+<p><a href="https://earthquake.usgs.gov/earthquakes/search/">Search USGS ComCat ↗</a></p></section>
+<section id="shaking" class="view" aria-labelledby="map-title" hidden>
+<div class="view-heading"><h3 id="map-title">ShakeMap ground motion</h3><label>Modeled layer <select id="metric"></select></label><label><input id="reports" type="checkbox"> Show DYFI cells</label></div>
+<div id="map-tools"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="reset-map">Reset extent</button></div>
+<svg id="shaking-map" role="group" tabindex="0" aria-label="ShakeMap. Use arrow keys to move the sample location, and use the zoom buttons to change extent."></svg>
+<div id="scale" class="scale" aria-label="Map color legend"></div><p id="location" class="sample" aria-live="polite"></p>
+<p class="section-note" id="map-note"></p>
+<details class="analysis-block"><summary>Compare modeled and community shaking</summary><p class="section-note">Pairs a DYFI cell's community intensity with bilinearly sampled ShakeMap MMI at its center. Cells flagged suspect by DYFI and locations without four valid grid nodes are excluded. Each cell has equal weight. Some ShakeMaps incorporate DYFI, so agreement is descriptive.</p><button id="compare">Calculate paired comparison</button><p id="paired" role="status"></p><div id="comparison-chart"></div></details>
+</section>
+<section id="impact" class="view" aria-labelledby="impact-title" hidden>
+<h3 id="impact-title">Reported experiences and modeled losses</h3><dl id="impact-values" class="facts"></dl>
+<div id="distributions"></div>
+<p class="section-note">DYFI is voluntary and depends on participation. The ShakeMap and DYFI maxima can occur in different locations. PAGER estimates shaking-related losses from modeled exposure and vulnerability and excludes secondary hazards.</p>
+<details class="analysis-block"><summary>Compare historical case studies</summary><button id="compare-cases">Load comparison</button><div class="table-scroll" id="case-comparison"></div></details>
+</section>
+<section id="ground" class="view" aria-labelledby="ground-title" hidden>
+<h3 id="ground-title">Ground failure and tsunami context</h3><div id="ground-models"></div>
+<section class="analysis-block"><h4>Tsunami context</h4><p id="tsunami"></p><ul class="source-list"><li><a id="tsunami-case" hidden>NOAA event analysis ↗</a></li><li><a href="https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis">NOAA historical tsunami database ↗</a></li><li><a href="https://www.tsunami.gov/">Official U.S. Tsunami Warning System ↗</a></li></ul></section>
+</section>
+</div>
+<aside id="insights-panel" class="rail rail-right" aria-labelledby="context-title"><div class="rail-inner">
+<header class="rail-heading"><h2 id="context-title">Scientific context</h2><button id="close-insights" aria-label="Collapse context">›</button></header>
+<div class="rail-content">
+<section class="rail-section"><h3 id="guide-title">Reading the products</h3><p id="guide" class="section-note"></p></section>
+<section class="rail-section"><h3>Product coverage</h3><ul id="coverage"></ul><p id="timestamp" class="section-note"></p></section>
+<section class="rail-section source-list"><h3>Provenance</h3><a id="investigation">Earthquake investigation ↗</a><a id="official">Official USGS event ↗</a><a href="https://earthquake.usgs.gov/data/shakemap/">USGS ShakeMap ↗</a><a href="https://earthquake.usgs.gov/data/dyfi/">USGS Did You Feel It? ↗</a><a href="https://earthquake.usgs.gov/data/pager/">USGS PAGER ↗</a><a href="https://earthquake.usgs.gov/data/ground-failure/">USGS Ground Failure ↗</a></section>
+</div></div></aside>
+</main>
+<footer class="statusbar"><span>Historical analysis · For current bulletins, consult the responsible agency.</span><a href="../analysis/">Seismic Analysis</a></footer>
+</body>
+</html>

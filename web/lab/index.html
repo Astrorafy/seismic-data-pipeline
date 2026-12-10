@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific Laboratory · Global Seismic Observatory</title>
+<link rel="stylesheet" href="../explorer/explorer.css"><link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="lab">
+  <a class="skip-content" href="#workstation">Skip to content</a>
+<div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <header class="masthead local-header"><h1>Scientific Laboratory</h1>
+<div class="masthead-actions"><button id="toggle-controls" aria-controls="controls-panel" aria-expanded="true">Controls</button><button id="toggle-insights" aria-controls="insights-panel" aria-expanded="true">Method</button></div></header>
+<main class="workstation" id="workstation" tabindex="-1">
+<button id="drawer-shade" class="drawer-shade" aria-label="Close open panel" hidden></button>
+<aside class="rail rail-left" id="controls-panel" aria-labelledby="control-label"><div class="rail-inner">
+<header class="rail-heading"><h2 id="control-label">Experiment controls</h2><button id="close-controls" aria-label="Collapse controls">‹</button></header>
+<div class="rail-content rail-section" id="controls"></div></div></aside>
+<div class="map-workspace">
+<nav class="tabs" role="tablist" aria-label="Experiments" id="tabs"></nav>
+<section class="workspace" id="experiment" role="tabpanel" tabindex="0">
+<header><span id="evidence" class="evidence"></span><h2 id="title"></h2><p id="intro" class="section-note"></p></header>
+<div id="visuals"></div><div id="readout" class="readout" role="status"></div>
+</section>
+</div>
+<aside class="rail rail-right" id="insights-panel" aria-labelledby="method-label"><div class="rail-inner">
+<header class="rail-heading"><h2 id="method-label">Scientific method</h2><button id="close-insights" aria-label="Collapse method">›</button></header>
+<div class="rail-content rail-section" id="method"></div></div></aside>
+</main>
+<footer class="statusbar"><a href="../analysis/">Seismic Analysis</a><a href="../tectonics/">Tectonics</a><a href="../hazards/">Impact &amp; Hazards</a><a href="../methodology/">Data &amp; Methodology</a><a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS ComCat</a></footer>
+</body></html>

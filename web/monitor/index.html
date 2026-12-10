@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <meta name="description" content="Explore real earthquake observations from the USGS Earthquake Catalog.">
+  <title>Seismic Monitor · Global Seismic Observatory</title>
+    <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="monitor">
+  <a class="skip-content" href="#main-content">Skip to content</a>
+  <div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <header class="masthead local-header">
+    <div class="shell masthead-inner">
+      <nav aria-label="On this page"><a href="#map-panel">Map</a><a href="#activity">Activity</a><a href="#records">Records</a></nav>
+      <span class="status" id="freshness" role="status">Loading USGS snapshot</span>
+    </div>
+  </header>
+
+  <main class="shell" id="main-content" tabindex="-1">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">EARTH OBSERVATION <span> / </span> SEISMOLOGY</p>
+      <h1 id="title">Seismic Monitor</h1>
+      <p>Explore where earthquakes occur, how strong they are, and how activity changes over time.</p>
+      <p class="coverage" id="coverage"></p>
+    </section>
+
+    <p class="error" id="load-error" role="alert" hidden></p>
+
+    <form id="filters" class="filters panel" aria-label="Observation filters">
+      <label>Magnitude<select id="magnitude">
+        <option value="2.5">M2.5 and above</option><option value="4">M4.0 and above</option>
+        <option value="5">M5.0 and above</option><option value="6">M6.0 and above</option>
+        <option value="7">M7.0 and above</option>
+      </select></label>
+      <label>Depth<select id="depth">
+        <option value="">All depths</option><option value="shallow">Shallow · &lt;70 km</option>
+        <option value="intermediate">Intermediate · 70–&lt;300 km</option><option value="deep">Deep · ≥300 km</option>
+      </select></label>
+      <label>Region<select id="region">
+        <option value="">Worldwide</option><option value="americas">Americas</option>
+        <option value="emea">Europe, Africa &amp; West Asia</option><option value="asia">Asia &amp; Oceania</option>
+        <option value="polar">Antarctic region</option>
+      </select></label>
+      <label>From (UTC)<input id="from" type="date" required></label>
+      <label>To (UTC)<input id="to" type="date" required></label>
+      <button type="reset" class="quiet">Reset</button>
+    </form>
+    <p id="filter-error" class="error" role="alert" hidden></p>
+
+    <section class="metrics" aria-label="Metrics for the filtered observations">
+      <div class="panel metric"><span>Earthquakes</span><strong id="event-count">—</strong><small>Matching observations</small></div>
+      <div class="panel metric"><span>Strongest event</span><strong id="largest">—</strong><small id="largest-place">Maximum magnitude</small></div>
+      <div class="panel metric"><span>M5.0 and above</span><strong id="strong-count">—</strong><small>Within selection</small></div>
+      <div class="panel metric"><span>Median depth</span><strong id="median">—</strong><small>50th percentile</small></div>
+    </section>
+
+    <section class="panel map-panel" id="map-panel" aria-labelledby="map-title">
+      <div class="panel-heading">
+        <div><h2 id="map-title">Global epicenters</h2><p>Select a marker or a record to inspect an event.</p></div>
+        <div class="map-buttons" role="group" aria-label="Map zoom">
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-reset" type="button">World</button>
+        </div>
+      </div>
+      <div class="map-frame">
+        <svg id="map" viewBox="0 0 900 450" role="group" aria-label="World earthquake map. Use arrow keys to pan while zoomed." tabindex="0">
+          <defs><pattern id="grid" width="75" height="75" patternUnits="userSpaceOnUse">
+            <path d="M 75 0 H 0 V 75" fill="none"></path></pattern></defs>
+          <rect width="900" height="450" fill="url(#grid)"></rect>
+          <path id="land" fill-rule="evenodd"></path>
+          <g id="markers"></g>
+        </svg>
+      </div>
+      <div class="map-footer">
+        <div class="legend" role="group" aria-label="Magnitude legend">
+          <span><i class="low"></i>M2.5–&lt;4</span><span><i class="medium"></i>M4.0–&lt;5</span>
+          <span><i class="high"></i>M5.0–&lt;6</span><span><i class="major"></i>M6.0+</span>
+        </div>
+        <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Basemap by Natural Earth</a>
+      </div>
+      <p id="map-note" class="map-note" hidden></p>
+      <div id="event-detail" class="event-detail" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="charts" id="activity" aria-label="Seismic activity">
+      <div class="panel chart">
+        <h2>Activity by day</h2><p>UTC event counts · select a day to narrow the date range.</p>
+        <p id="monitor-partial" class="partial-note" role="status" hidden></p><div id="timeline" class="timeline" role="group" aria-label="Earthquake count by UTC day"></div>
+        <div id="timeline-labels" class="timeline-labels"></div>
+      </div>
+      <div class="panel chart">
+        <h2>Magnitude distribution</h2><p>Counts by magnitude · select a band to filter.</p>
+        <div id="distribution" class="distribution"></div>
+      </div>
+    </section>
+
+    <section class="panel records" id="records" aria-labelledby="records-title">
+      <div class="panel-heading">
+        <div><h2 id="records-title">Earthquake records</h2><p id="search-count" aria-live="polite">Latest observations first</p></div>
+        <label class="search-label">Search records<input type="search" id="search" placeholder="Place or USGS event ID"></label>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Earthquake results" tabindex="0">
+        <table><thead><tr><th scope="col">Location</th><th scope="col">Magnitude</th>
+          <th scope="col">Depth</th><th scope="col">Time (UTC)</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <div class="pagination"><button type="button" id="previous">Previous</button>
+        <span id="page-number" aria-live="polite"></span><button type="button" id="next">Next</button></div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <span>Global Seismic Observatory</span>
+    <a href="https://earthquake.usgs.gov/fdsnws/event/1/">Data source · USGS Earthquake Catalog</a>
+  </footer>
+</body>
+</html>

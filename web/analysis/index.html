@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <title>Seismic Analysis · Global Seismic Observatory</title>
+    <link rel="stylesheet" href="analysis.css">
+  <script type="module" src="analysis.js"></script>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../site-shell.js"></script>
+  <link rel="icon" href="../assets/site-icon.svg">
+</head>
+<body data-section="analysis">
+  <a class="skip" href="#workspace">Skip to analysis</a>
+  <div class="global-shell" data-site-nav><noscript><a href="../">Global Seismic Observatory</a></noscript></div>
+  <main class="shell" id="workspace">
+    <div class="intro"><div><p class="eyebrow">GLOBAL SEISMIC OBSERVATORY</p><h1>Seismic Analysis</h1></div>
+      <p id="catalog-status" role="status">Loading the scientific catalog…</p><p id="catalog-window" class="section-note"></p>
+    </div>
+    <div id="workstation" hidden>
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="Analysis mode">
+          <button type="button" id="guided" aria-pressed="true">Guided Analysis</button>
+          <button type="button" id="custom" aria-pressed="false">Custom Analysis</button>
+        </div>
+        <button type="button" id="export">Download filtered CSV</button>
+      </div>
+      <div class="layout">
+        <aside aria-label="Analysis configuration">
+          <details open class="controls" id="configuration">
+            <summary id="config-title">Investigation</summary>
+            <div class="control-body">
+              <div id="guided-controls">
+                <label for="investigation">Choose a study</label>
+                <select id="investigation"></select>
+              </div>
+              <div id="custom-controls" hidden>
+                <label>Chart type<select id="chart"><option value="scatter">Scatterplot</option><option value="histogram">Histogram</option><option value="line">Line chart</option><option value="bar">Bar chart</option></select></label>
+                <label>X axis<select id="x"></select></label><label>Y axis<select id="y"></select></label>
+                <label>Aggregation<select id="aggregation"></select></label>
+              </div>
+              <label>Group by<select id="group"></select></label>
+              <p id="config-note" class="note"></p>
+            </div>
+          </details>
+          <details open class="controls" id="filter-panel">
+            <summary>Observation filters</summary>
+            <form id="filters" class="control-body">
+              <fieldset><legend>Origin date · UTC</legend>
+                <div class="pair"><label>From<input id="from" type="date" required></label><label>To<input id="to" type="date" required></label></div>
+              </fieldset>
+              <fieldset><legend>Preferred magnitude</legend><div class="pair"><label>Minimum<input id="min-mag" type="number" step="any" placeholder="Any"></label><label>Maximum<input id="max-mag" type="number" step="any" placeholder="Any"></label></div></fieldset>
+              <fieldset><legend>Hypocentral depth · km</legend><div class="pair"><label>Minimum<input id="min-depth" type="number" step="any" placeholder="Any"></label><label>Maximum<input id="max-depth" type="number" step="any" placeholder="Any"></label></div></fieldset>
+              <label>Geographic sector<select id="region"><option value="">All sectors</option></select></label>
+              <button type="button" id="reset">Reset filters</button>
+              <p class="alert" id="filter-error" role="alert" hidden>Enter ordered limits and UTC dates within the catalog coverage.</p>
+            </form>
+          </details>
+          <details class="controls methods"><summary>Geographic sectors</summary><div class="control-body note">South of 60° S is Antarctic. Elsewhere, the Americas sector spans −170° to below −30° longitude, the Europe–Africa sector spans −30° to below 60°, and the Asia–Pacific sector covers the remaining longitudes. Sectors include land and ocean.</div></details>
+        </aside>
+        <div class="plots">
+          <section class="plot-panel" aria-labelledby="plot-title">
+            <div class="plot-heading"><h2 id="plot-title"></h2><p id="question"></p></div>
+            <div class="plot-body"><div id="chart-host"></div><div id="tooltip" role="tooltip" hidden></div></div>
+            <ul class="legend" id="legend" aria-label="Chart legend"></ul>
+            <div class="plot-notes">
+              <p id="coverage" role="status"></p>
+              <p id="partial" class="partial-note" hidden></p>
+              <p id="interpretation"></p>
+            </div>
+          </section>
+          <details id="records" class="records controls">
+            <summary>Earthquake records <span id="record-count"></span></summary>
+            <div class="record-body">
+              <p id="record-scope"></p>
+              <button type="button" id="clear-point" hidden>Show all filtered events</button>
+              <ul id="event-list"></ul>
+              <div class="pagination"><button type="button" id="previous">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="shell"><a href="https://earthquake.usgs.gov/data/comcat/data-eventterms.php/">USGS ComCat field definitions ↗</a></footer>
+</body>
+</html>
